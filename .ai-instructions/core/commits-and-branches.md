@@ -27,7 +27,7 @@ These rules apply to every change the AI makes in this repository.
   - `build:` changes the build system or dependencies.
   - `ci:` changes continuous integration and/or deployment configuration.
   - `style:` formatting only (whitespace, missing periods and commas, etc.); it must not change behavior.
-  - `chore:` maintenance tasks that do not fit the other types.
+  - `chore:` maintenance tasks that do not fit the other types (e.g., `chore(release): v1.4.2`).
 - Never mix formatting (`style:`) with behavior changes in the same commit.
 - Breaking changes must be marked with `!` after the type/scope and described in a footer:
   ```

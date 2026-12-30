@@ -4,7 +4,7 @@
 These rules apply to every file under `.github/workflows` and to every change the AI makes to the delivery pipeline of this repository. When the project uses another CI provider, the same principles apply to the equivalent pipeline definition.
 
 ## GENERAL PRINCIPLES
-- The pipeline must be reproducible locally: every check that runs in CI must be invocable with a single documented command on a developer machine (e.g., `npm run lint`, `make test`).
+- The pipeline must be reproducible locally: every check that runs in CI must be invocable with a single documented command on a developer machine (e.g., `npm run lint`, `make test`). The workflow file itself is replayed with `act` before a push; see LOCAL REPLAY (ACT).
 - CI must call the project's own scripts, never an inline reimplementation of them. If a check is not reachable through a script, add the script instead of duplicating the command inside the workflow.
 - The only legitimate CI-only steps are the ones that genuinely depend on the runner (service containers, virtual displays, code signing, artifact publishing).
 - Fail fast: the cheapest checks run first, so a typo fails in seconds instead of after a full test suite.
@@ -35,7 +35,7 @@ These rules apply to every file under `.github/workflows` and to every change th
 
 ## CONTINUOUS INTEGRATION (THE REQUIRED GATE)
 The CI workflow runs, in this order, stopping at the first failure:
-1. **Install with a frozen lockfile** — `npm ci`, `pnpm install --frozen-lockfile`, `yarn install --immutable`, `cargo build --locked`, `pip install -r requirements.txt --require-hashes`. A pipeline that resolves dependencies freely is not reproducible.
+1. **Install with a frozen lockfile** — `npm ci`, `pnpm install --frozen-lockfile`, `yarn install --immutable`, `cargo build --locked`, `pip install -r requirements.txt --require-hashes`. A pipeline that resolves dependencies freely is not reproducible. The direct dependencies and the lockfile are owned by [dependencies.md](./dependencies.md).
 2. **Lint** — the project's linter script.
 3. **Format check** — verify only, never rewrite files in CI (`prettier --check`, `ruff format --check`, `gofmt -l`).
 4. **Type check** — when the stack has a type checker or a compile step that validates contracts.
@@ -53,28 +53,36 @@ Additional rules:
 ## CONTINUOUS DELIVERY (RELEASE)
 - The version is the source of truth in the manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, etc.). The tag is derived from it and never disagrees with it.
 - Tags are annotated, Semantic Versioning, prefixed with `v` (`v1.4.2`), and created on `main` after the merge, never on a task branch.
-- The release workflow must validate the tag against the manifest version and fail when they differ:
-  ```yaml
-  - name: Read the manifest version
-    id: version
-    run: |
-      VERSION=$(node -p "require('./package.json').version")
-      echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+- The release workflow must validate the tag against the manifest version and fail when they differ. The check is owned by the project, not by the workflow:
 
-  - name: Validate tag matches the manifest version
+  ```yaml
+  - name: Read the project version
+    id: version
+    run: echo "value=$(make -s version)" >> "$GITHUB_OUTPUT"
+
+  - name: Validate tag matches the project version
+    env:
+      TAG: ${{ github.ref_name }}
+      VERSION: ${{ steps.version.outputs.value }}
     run: |
-      EXPECTED_TAG="v${{ steps.version.outputs.value }}"
-      if [ "${GITHUB_REF_NAME}" != "$EXPECTED_TAG" ]; then
-        echo "Tag ${GITHUB_REF_NAME} does not match the manifest version (${EXPECTED_TAG})."
+      if [ "$TAG" != "v$VERSION" ]; then
+        echo "Tag $TAG does not match the project version (v$VERSION)."
         exit 1
       fi
   ```
+
+  When the project has a single command for the whole check, call it instead: `run: make release-check TAG="$GITHUB_REF_NAME"`. The inline YAML above illustrates only how a version becomes an output; parsing the manifest inside the workflow is duplication.
 - The release job grants write permission only to itself, never to the whole workflow:
   ```yaml
   permissions:
     contents: write
   ```
 - A released version is immutable. Never reuse a tag, never force-push a tag, never edit the artifact of a published release. Fixing a release means a new patch version and a new tag.
+- Re-running the release job is safe. The publish step inspects the release before creating it and has exactly three outcomes: it does not exist, create it; it exists carrying every expected asset, exit 0 without touching it; it exists as a draft or without the expected assets, fail naming what is missing. A draft is published or deleted by a human, never filled in by the pipeline.
+- `gh release create` is never called without that inspection, and an action that creates or updates a release on re-run (`softprops/action-gh-release` and equivalents) is never used for publishing.
+- A release that depends on secrets proves their presence before building anything: one step reads each required secret through `env:`, reports every missing one with `echo "::error::Missing repository secret: <NAME>"`, and fails once, naming all of them.
+- A missing secret is a failure, never a default. No artifact is produced unsigned, with a placeholder credential, or without the configuration the release needs.
+- The values are never echoed and never compared outside the presence test.
 - Released artifacts must fail loudly when missing:
   ```yaml
   - uses: actions/upload-artifact@v4
@@ -84,10 +92,21 @@ Additional rules:
       if-no-files-found: error
       retention-days: 7
   ```
-- The release is created with `gh release create` (preinstalled on runners) or a SHA-pinned action. Never with an unpinned convenience action.
+- The release attaches the files built and validated by the same job, named explicitly: `gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.sha256`. An artifact that exists only as a workflow artifact was not released.
+- Every binary artifact is published next to its checksum, produced by the same build.
+- `upload-artifact` exists for diagnosis, keeps its `retention-days`, and is never the delivery mechanism nor the only place the artifact exists.
+- Notes have one source per project: `--generate-notes`, or a script that reads the conventional commits. Hand-written notes are not accepted and the two are not mixed in the same project.
+- The release is created with `gh release create` (preinstalled on runners) or a SHA-pinned action, and only after the inspection above. Never with an unpinned convenience action.
 - The release body is generated from the merged commits and follows the commit types defined in core/commits-and-branches.md.
-- A release runs the same validation as CI. Publishing an artifact that was never tested is forbidden.
+- A release proves that the tagged commit passed the same validation as CI: either by running the project's own commands or scripts, or by requiring a successful CI run that covers that commit and failing when there is none. A run on `main` covers the tagged commit when the tagged commit is an ancestor of the run's commit; a run on the tagged commit itself always covers it. A run still in progress is not proof: the check names the state and the job stays safe to re-run. Re-implementing the pipeline's steps in YAML is forbidden in both cases. Publishing an artifact that was never tested is forbidden.
 - The AI never creates or pushes a tag, and never triggers a release, without an explicit request from the user. This is a publication act, not a routine change.
+
+### PUBLISHING TO A REGISTRY
+
+- Publishing an image or a package is delivery, not validation: it lives in its own workflow (`deploy.yml`) or in a job with its own responsibility, and runs after the same validation as CI through `needs:`.
+- `packages: write` belongs to that job only. The registry login reads the token from the environment and passes it with `--password-stdin`; it is never an argument on the command line.
+- The image name is derived from `github.repository` and lowercased. A capitalized owner is never hardcoded, because the registry rejects it.
+- The version tag is immutable. `latest` is a pointer moved only by the automated tag run, never by a branch push or a manual dispatch.
 
 ## SECURITY AND PERMISSIONS
 - Default to read-only at the top of every workflow and escalate per job:
@@ -117,7 +136,7 @@ Additional rules:
   ```
   Release and deploy workflows use `cancel-in-progress: false`, so a deployment in progress is never interrupted.
 - Every job declares `timeout-minutes`. A hung runner must fail, not consume the queue.
-- Caching is keyed on the lockfile (`hashFiles('**/package-lock.json')`, `Cargo.lock`, etc.), never on the source tree, so a cache hit means "same dependencies".
+- Caching is keyed on the lockfile (`hashFiles('**/package-lock.json')`, `Cargo.lock`, etc.), never on the source tree, so a cache hit means "same dependencies". See [dependencies.md](./dependencies.md).
 - A build matrix exists only to cover combinations the project actually supports. Do not multiply jobs for environments nobody uses.
 - Matrix jobs use `fail-fast: true`, so one broken combination cancels the rest.
 - Flakiness is root-caused, not retried. `sleep`, blind retries, and `continue-on-error` are forbidden as a way to make a run pass (see core/written-tests.md, FLAKY TESTS).
@@ -129,9 +148,41 @@ Additional rules:
       node-version-file: .nvmrc
       cache: npm
   ```
-  When the chosen file is one the setup action cannot parse (e.g., `.tool-versions`), extract the version in a step and pass it as an output, so the version still lives in exactly one file.
+  When the chosen file is one the setup action cannot parse (e.g., `.tool-versions`), extract the version in a step and pass it as an output, so the version still lives in exactly one file. The single source and the version policy are owned by [dependencies.md](./dependencies.md).
 - When the version must appear literally, it must match the file and be updated in the same change.
+- The runner image is part of the artifact's compatibility contract. When the binary links against the image's C library, pin the image (`runs-on: ubuntu-22.04`) and record the reason in a comment in the file; `ubuntu-latest` is allowed only when the artifact does not depend on it.
+- Changing the image of a release job is a release-affecting change: verify it by producing the artifact and running it on the oldest supported target, not by "CI is green".
 - Action versions are explicit and reviewed. Dependency automation (Dependabot or Renovate) keeps pinned actions and pinned runtimes current; do not leave a pipeline frozen on a deprecated runner image.
+
+## CUTTING A RELEASE
+
+A release is three deliberate acts, in this order.
+
+1. **The version commit.** `chore(release): vX.Y.Z` updates the version in the manifest and nothing else, apart from the lockfile the tool regenerates. The commit type is defined in core/commits-and-branches.md. It is merged on `main` like any other change.
+2. **A green integration branch.** CI passed on `main` at the merge commit that carries the version.
+3. **The annotated tag**, created on that commit:
+
+   ```sh
+   git tag -a vX.Y.Z -m "chore(release): vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+Additional rules:
+- Publish with `git push origin vX.Y.Z`. Never `git push --follow-tags`, which silently skips lightweight tags and leaves `git describe --abbrev=0` without an answer.
+- The tag is never created on a task branch, and never before the version commit reaches `main`.
+- Commits that land on `main` before the tag is pushed do not invalidate the proof: a green run on a later commit covers the tag as long as the tagged commit is its ancestor, and the check names the commit that proved it.
+- When the tag validation fails, nothing was published: delete the tag and cut it again. Once the release exists, the tag is immutable (see CONTINUOUS DELIVERY).
+- The AI performs any of these steps only on an explicit request from the user.
+
+## LOCAL REPLAY (ACT)
+- Every change to `.github/workflows` is replayed locally with `act` before the push, when Docker and `act` are available.
+- The replay runs the repository's workflow file, never an edited copy, and runs every job of the CI workflow.
+- One documented command (`make ci-local` by default) checks the prerequisites, runs the replay and cleans up; the output of `act` is the output of the command.
+- When the replay is not possible, name the missing prerequisite and do not claim that the workflow was verified.
+- Release and deploy workflows stay out of the replay, with the reason recorded in the project: they publish, sign, or require a secret that the local run does not have.
+- The local replay does not replace GitHub Actions: branch protection, the GitHub cache and `services:` are not reproduced.
+- `actionlint` remains recommended when available, as complementary static validation.
+- The project records the limits of the replay and the measured run time.
 
 ## AGENT RULES (NON-NEGOTIABLE)
 - The AI must never make a pipeline green by weakening it. Removing or renaming a failing step, adding `continue-on-error`, appending `|| true`, using `--no-verify`, disabling a workflow (`if: false`, deleting the file, renaming it to `.yml.disabled`), broadening `permissions`, or narrowing the trigger are all forbidden ways to hide a real failure.
@@ -154,7 +205,14 @@ A pipeline change is done only when:
 - [ ] No secret is echoed, hardcoded, or placed in an `if:` condition.
 - [ ] Releases run only from `v*` tags, validate the tag against the manifest version, and publish immutable artifacts with `if-no-files-found: error`.
 - [ ] The workflow file passes a YAML check (`actionlint` when available).
+- [ ] The workflow change was replayed locally with `act`, or the missing prerequisite was reported.
 - [ ] The user was told about any new secret, environment, or required check.
+- [ ] Re-running the release is a no-op on a complete release and a loud failure on a partial one.
+- [ ] The release names every missing secret before building anything.
+- [ ] Released files are the validated ones, attached with a checksum, and notes come from one source.
+- [ ] The runner image is pinned and justified when the artifact depends on it.
+- [ ] A registry publish runs after validation, in its own job, with a lowercase name and `--password-stdin`.
+- [ ] The release was cut from an annotated tag on `main` that matches the manifest version.
 
 ## WHAT NOT TO DO
 - Do not make CI green by removing, weakening, or skipping checks.
@@ -168,3 +226,10 @@ A pipeline change is done only when:
 - Do not hardcode a runtime version that already exists in `.tool-versions` or `.nvmrc`.
 - Do not leave a pipeline running on a deprecated runner image or a stale action version.
 - Do not create or push tags, or trigger a release, without an explicit request from the user.
+- Do not claim that a workflow change is verified without replaying it when the replay was possible.
+- Do not create a release without inspecting whether it already exists, or through an action that creates or updates one on re-run.
+- Do not build a release without checking that its secrets exist, and do not replace a missing secret with a default.
+- Do not treat a workflow artifact as the released file, and do not publish a binary without a checksum.
+- Do not leave the runner image implicit when the binary depends on it.
+- Do not push an image from a branch push, move `latest` from anywhere but the tag run, or pass the registry token on the command line.
+- Do not push tags with `--follow-tags`, and do not cut a tag on a task branch.

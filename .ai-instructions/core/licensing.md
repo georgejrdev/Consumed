@@ -12,7 +12,7 @@ These rules apply to every project that receives this pack and to every file tha
 - `LICENSE` at the repository root is a literal copy of the pack template at `core/LICENSE.md` (in an installed repository, `.ai-instructions/core/LICENSE.md`).
 - Copy it byte for byte. Do not add a header, a project name, a second copyright line, or an appendix.
 - Do not create `LICENSE.md`, `COPYING`, or a second license file. One file, one name: `LICENSE`.
-- When a dependency brings another license, it stays in its own directory or manifest; it never replaces the project license.
+- When a dependency brings another license, it stays in its own directory or manifest; it never replaces the project license. The license and origin of every dependency are recorded in [dependencies.md](./dependencies.md).
 
 ## THE NOTICE
 - The root `README.md` has a License section in English:
