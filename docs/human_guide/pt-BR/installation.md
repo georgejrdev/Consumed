@@ -18,6 +18,12 @@ Duas dependências de runtime trazem binário nativo e são recompiladas para a 
 As duas são liberadas do `asar` no empacotamento, para que o app instalado consiga carregá-las. Uma
 máquina sem o toolchain de build falha no `npm install`, não em runtime.
 
+## Dependências
+
+Todas as dependências diretas, com escopo, licença e aprovação, estão listadas no
+[inventário de dependências](../../dependencies.md). As duas dependências nativas de runtime acima
+são `better-sqlite3` e `sharp`.
+
 ## Instalar as dependências
 
 ```bash

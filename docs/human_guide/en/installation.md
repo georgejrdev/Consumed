@@ -18,6 +18,12 @@ Two runtime dependencies ship a native binary and are rebuilt for the Electron A
 Both are unpacked from the `asar` at package time, so the installed app can load them. A machine
 without the build toolchain fails at `npm install`, not at runtime.
 
+## Dependencies
+
+All direct dependencies, with their scope, license and approval, are listed in the
+[dependency inventory](../../dependencies.md). The two native runtime dependencies above are
+`better-sqlite3` and `sharp`.
+
 ## Install the dependencies
 
 ```bash
