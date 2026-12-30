@@ -6,6 +6,12 @@ Aplicativo desktop pessoal para registrar filmes e livros já consumidos, com no
 metadados por tipo, capa/pôster local e estatísticas por período. O cabeçalho exibe um banner e uma
 foto de perfil opcionais, guardados no próprio cofre.
 
+## Instalação
+
+```bash
+npm install
+```
+
 ## Stack
 
 - Electron 45.2.3 com renderer Angular 22, num único workspace npm
@@ -20,12 +26,6 @@ Um usuário, interface em pt-BR, sem servidor e sem telemetria.
 - Node 24 LTS (fixado em `.tool-versions`; use `asdf install`)
 - Linux (alvo de distribuição do MVP)
 - `python3`, `make` e `g++` para compilar o `better-sqlite3`
-
-## Instalação
-
-```bash
-npm install
-```
 
 ## Início rápido
 
