@@ -8,9 +8,16 @@ banner and profile photo, stored in the vault itself.
 
 ## Installation
 
+Consumed is distributed as a Linux AppImage. Download the latest AppImage from the
+[latest release](https://github.com/georgejrdev/Consumed/releases/latest), make it executable and run
+it:
+
 ```bash
-npm install
+chmod +x Consumed-*.AppImage
+./Consumed-*.AppImage
 ```
+
+To build from source, follow the [installation guide](installation.md).
 
 ## Stack
 
@@ -21,7 +28,7 @@ npm install
 
 Single user, pt-BR interface, no server and no telemetry.
 
-## Requirements
+## Requirements (from source)
 
 - Node 24 LTS (pinned in `.tool-versions`; run `asdf install`)
 - Linux (MVP distribution target)

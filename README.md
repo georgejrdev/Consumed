@@ -10,9 +10,17 @@ banner and profile photo, stored in the vault itself.
 
 ## Installation
 
+Consumed is distributed as a Linux AppImage. Download the latest AppImage from the
+[latest release](https://github.com/georgejrdev/Consumed/releases/latest), make it executable and run
+it:
+
 ```bash
-npm install
+chmod +x Consumed-*.AppImage
+./Consumed-*.AppImage
 ```
+
+To build from source, follow the
+[installation guide](docs/human_guide/en/installation.md).
 
 ## Stack
 
@@ -22,22 +30,6 @@ npm install
 - Vitest and Playwright for tests, ESLint and Prettier for quality
 
 Single user, pt-BR interface, no server and no telemetry.
-
-## Requirements
-
-- Node 24 LTS (pinned in `.tool-versions`; run `asdf install`)
-- Linux (MVP distribution target)
-- `python3`, `make` and `g++` to build `better-sqlite3`
-
-## Quickstart
-
-```bash
-npm run dev
-```
-
-Starts the Angular server on `http://localhost:4200`, waits for it to respond and opens Electron. On
-first run the app asks for the **vault** folder, which holds the database (`consumed.db`) and the
-`imagens/` folder.
 
 ## Documentation
 

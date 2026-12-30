@@ -8,9 +8,16 @@ foto de perfil opcionais, guardados no próprio cofre.
 
 ## Instalação
 
+O Consumed é distribuído como um AppImage para Linux. Baixe o AppImage mais recente da
+[última versão](https://github.com/georgejrdev/Consumed/releases/latest), torne-o executável e
+execute-o:
+
 ```bash
-npm install
+chmod +x Consumed-*.AppImage
+./Consumed-*.AppImage
 ```
+
+Para compilar a partir do código-fonte, siga o [guia de instalação](installation.md).
 
 ## Stack
 
@@ -21,7 +28,7 @@ npm install
 
 Um usuário, interface em pt-BR, sem servidor e sem telemetria.
 
-## Requisitos
+## Requisitos (compilação)
 
 - Node 24 LTS (fixado em `.tool-versions`; use `asdf install`)
 - Linux (alvo de distribuição do MVP)
