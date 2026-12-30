@@ -523,6 +523,7 @@ README at the root, in English, and localisation in `docs/human_guide`.
 | 2026-12-01 | Round 16A: header layout (D63) and detail dates in the metadata block (D64); R17–R18; AC-70–AC-75 | Post-use review: profile photo entirely inside the banner, banner/photo covering the navbar, and dates next to the rating |
 | 2026-12-01 | Round 16B: film genre (D65), multiple directors (D66) and schema v3 (D67); R19–R20; AC-76–AC-82 | Post-use review: film type/genre missing and direction accepting only one name |
 | 2026-12-01 | Round 16C: statistics split into `FILMES` and `LIVROS` (D68) with per-type cards and charts (D69); R21–R22; AC-83–AC-89; R9 and AC-17–AC-21 superseded | Post-use review: statistics mixed films and books under a single "Itens" count and a mixed average rating |
+| 2026-12-30 | §16: `.ai-instructions` v3.0.0 audit action plan (D71), including the README preview kept as `docs/human_guide/assets/preview.jpg` (D72) | Audit of the installed pack v3.0.0 found 5 must violations; the existing preview asset stays JPEG by explicit user decision, superseding the pack's fixed `preview.png` path for this asset |
 
 ## 14. Compliance with the `.ai-instructions` pack (Round 15)
 
@@ -743,3 +744,22 @@ agent; the history and rationale are in `Kickoff.md`, Round 16.
   `detail.spec.ts` (date position and genre/director rows), `statistics.spec.ts` and
   `core/statistics.spec.ts` (split sections and per-type metrics), and the contract/repository tests
   that assert `director` as a string. The change-control rule is satisfied by this Round 16 approval.
+
+## 16. Action plan — `.ai-instructions` v3.0.0 audit (2026-12-30)
+
+Audit of the installed pack v3.0.0 against this repository (46 checks): 5 must violations, 0 risks,
+33 pass, 8 n/a; the 9 judgment items stay manual. There is no tag delta (`v3.0.0` installed =
+newest local tag `v3.0.0`); the pack clone's last commit is 2026-12-17. `aii check` passes and all
+12 lock hashes match the local `v3.0.0` tag. Actions in correction order:
+
+| # | Checks | Action |
+| --- | --- | --- |
+| 1 | AII-DOC-02 | Add `## Installation` before `## Stack` in `README.md`, replacing `## Install`; keep `## License`. The guide mirrors (`docs/human_guide/{en,pt-BR}/README.md`) follow the same section in the same change. |
+| 2 | AII-DOC-07, AII-DEP-01, AII-DEP-03 | Create `docs/dependencies.md` with the canonical header `\| Name \| Class \| Scope \| Declared in \| Purpose \| License \| Network \| Approved \|` and one row per direct dependency of the three workspace manifests. |
+| 3 | AII-DEP-02 | Pin exact versions or record `allow-floating` with approval for `@consumed/contract` (`*`), `rxjs` (`~7.8.0`), `tslib` (`^2.3.0`), `jsdom` (`^30.0.0`) and `prettier` (`^3.8.1`) in the workspace manifests. |
+| 4 | AII-FIG-01 | Create `docs/design/TOKENS.md` with link, page, extraction date and tool plus the five sections (`Typography`, `Colour`, `Shape and elevation`, `Spacing and geometry`, `Icons and assets`), migrating the inline token table from `docs/design/DESIGN.md`. |
+| 5 | AII-COMMIT-01 | No retroactive rewrite of the initial commit `8f314ef`; apply `<type>(<scope>): <description>` to new commits. |
+| 6 | README preview (D72) | Keep the existing asset `docs/human_guide/assets/preview.jpg` as JPEG (1418×850); do not convert or rename it. Add `<img src="docs/human_guide/assets/preview.jpg" alt="Consumed preview">` after the tagline and before `## Installation` in `README.md`, and track the asset. This is a recorded deviation from the fixed `preview.png` path in `.ai-instructions/core/documentation.md`, by explicit user decision on 2026-12-30. |
+| 7 | Operational | Commit the v3.0.0 pack installation (still uncommitted in the working tree when this section was registered) together with the audit fixes above. |
+
+Execution of items 1–7 is handed to the lead/build agent; this section only registers the plan.
