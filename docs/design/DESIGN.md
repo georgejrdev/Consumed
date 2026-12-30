@@ -9,26 +9,7 @@
 No Figma asset is used at runtime: covers, the banner and the profile photo come from the vault, and
 the filter icon is a small SVG drawn in the project.
 
-### Tokens
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `--bg` | `#14181c` | application background |
-| `--surface` | `#121416` | search bar, side panel |
-| `--chrome` | `#0f1011` | top bar, navbar, footer |
-| `--border` | `#aeaeae` | 2px border on navbar, covers, search |
-| `--accent` | `#ffe681` | active navigation item |
-| `--text` | `#ffffff` | primary text |
-| `--text-muted` | `#c7c7c7` | metadata values |
-| `--text-dim` | `#d9d9d9` | search placeholder |
-| `--rating-low` / `--rating-medium` | `#b3261e` / `#c05621` | rating 0–2 / 3–5 (white text) |
-| `--rating-high` | `#ffe681` | rating 6–8 (`#14181c` text) |
-| `--rating-top` | `#18831c` | rating 9–10 (white text) |
-| `--scrollbar-thumb` | `#121518` | scrollbar thumb (transparent track, 6px) |
-| `--danger` | `#b3261e` | destructive actions |
-
-Font: `Roboto, system-ui, sans-serif`. Section titles and navigation in uppercase. Cover border:
-`2px solid var(--border)`, no rounding.
+Tokens, typography and geometry: [TOKENS.md](TOKENS.md).
 
 ### Layout grid
 

@@ -1475,3 +1475,56 @@ checked the consolidated SPEC and asked for explicit approval.
 
 - Approval covers the intentional updates to existing tests listed in §15.7.
 - The Figma `Header` frame remains the visual source of truth for the 1440px layout.
+
+---
+
+## Round 17 — `.ai-instructions` v3.0.0 audit action plan (2026-12-30)
+
+**Context**
+
+After the v3.0.0 pack installation was left in the working tree (uncommitted), a read-only audit of
+the installed pack against this repository was run: 46 checks, 5 must violations (AII-DOC-02,
+AII-DOC-07, AII-DEP-02, AII-COMMIT-01, AII-FIG-01), 0 risks, 33 pass, 8 n/a, plus the 9 closed
+manual items. `aii check` passes, the 12 lock hashes match the local `v3.0.0` tag, and there is no
+tag delta (`v3.0.0` installed = newest local tag). This round only registers the audit's action plan
+in the spec; it does not execute it.
+
+**Questions**
+
+1. Q: Register the audit action plan in `SPEC.md`?
+   A: Yes — "Registre o plano de ação na spec".
+2. Q: README preview: convert `docs/human_guide/assets/preview.jpg` to the pack's fixed
+   `preview.png` path, or keep the existing JPEG?
+   A: Keep JPEG — "Mantenha em jpg mesmo". The asset exists at
+   `docs/human_guide/assets/preview.jpg` (JPEG, 1418×850, untracked) and is part of the README
+   model driven by the pack.
+
+**Decisions**
+
+- **D71 — Audit action plan registered as SPEC §16.** Seven actions in correction order: the
+  `## Installation` section (AII-DOC-02), the `docs/dependencies.md` inventory (AII-DOC-07 /
+  AII-DEP-01 / AII-DEP-03), pinning or approved `allow-floating` for the floating workspace
+  resolutions (AII-DEP-02), `docs/design/TOKENS.md` for the active Figma link (AII-FIG-01), no
+  retroactive rewrite of `8f314ef` (AII-COMMIT-01), the README preview (D72), and committing the
+  v3.0.0 installation with the fixes. Rationale: the audit findings are recorded as approved work
+  in the spec, in the same place as the Round 15 compliance plan.
+- **D72 — README preview stays JPEG.** The preview line uses
+  `<img src="docs/human_guide/assets/preview.jpg" alt="Consumed preview">` after the tagline and
+  before `## Installation`; the asset is tracked as-is. This deviates from the fixed
+  `docs/human_guide/assets/preview.png` path in `.ai-instructions/core/documentation.md` by
+  explicit user decision on 2026-12-30; the deviation is recorded here and in SPEC §16.
+
+**Deferred**
+
+- Execution of SPEC §16 items 1–7 (code and documentation changes, plus the commit) — handed to
+  the lead/build agent.
+- The 9 manual audit items (AII-MANUAL-01..09) — unchanged; in particular the suite was not run by
+  this registration (no `--verify`), so AII-MANUAL-09 still needs `npm test` evidence.
+- The dependency approvals behind AII-DEP-02 and AII-MANUAL-06 — needed before pinning ranges or
+  adding inventory rows.
+
+**Assumptions**
+
+- The preview occupies the pack's preview slot (after the tagline, before `## Installation`) with
+  the asset path and alt text adjusted per D72.
+- The already declared open questions in SPEC §12 remain open and are not changed by this round.

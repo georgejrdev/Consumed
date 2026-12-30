@@ -1,7 +1,7 @@
 # INSTRUCTIONS FOR DESIGN AND CODE STRUCTURE
 
 ## SCOPE
-These rules apply to every source change: new code, refactor, and bug fix. They are stack-agnostic; the language module defines the concrete shape of a type.
+These rules apply to every source change: new code, refactor, and bug fix. They are stack-agnostic; the module for the stack defines the concrete shape of a type.
 
 ## EARLY RETURN
 - Validate at the top and leave early: a guard clause returns, throws, or continues as soon as the input is invalid.
@@ -24,6 +24,7 @@ function process(order):
 - Before deviating, stop and present: the conflict, the options, the trade-off, and the cost of the alternative.
 - Continue only with explicit approval, then record the decision in `docs/design/DESIGN.md` with date, context, decision, rationale, and discarded alternatives, and explain the reason in the commit body.
 - Never deviate silently. "It was faster" is not a recorded trade-off.
+- A visual deviation from a reference follows the same discipline: stop before the code, obtain explicit approval, and record a D-XX; see [figma.md](./figma.md).
 
 ## DEPENDENCY INVERSION AND INJECTION (MANDATORY)
 - Inversion: a high-level module depends on an interface, never on a concrete low-level module.
@@ -32,11 +33,12 @@ function process(order):
 - Composition happens at the edge: `main`, a factory, or the framework configuration.
 - Forbidden as a way to obtain a dependency: service locator, static singleton, global mutable state, and `new` of a collaborator inside business logic.
 - The proof is the test: the unit is testable without network, database, filesystem, or wall clock.
+- This section covers object dependencies only. A build, runtime, CI, or asset dependency — anything the project installs or pins — is declared in [dependencies.md](./dependencies.md).
 
 ## COMPLEX TYPES INSTEAD OF PRIMITIVES
 - A domain concept is a type, not a primitive. `Email`, `Document`, `Money`, `Period`, `OrderId`, and `Phone` are types.
 - A primitive may not carry a rule, a format, or a validation through the layers. `String email` is a bug waiting for the first unvalidated caller.
-- Every such type implements `ComplexType<T>`. The language module defines the exact contract; the Java module defines the reference implementation.
+- Every such type implements `ComplexType<T>`. The module for the stack defines the exact contract; the Java module defines the reference implementation.
 - Construction validates and rejects invalid input. There is no public setter: a new value produces a new instance.
 - The type exposes validation (`validate`, `isValid`) and value-based equality, so it is safe as a map key and in a set.
 - Primitives are allowed at the boundary (JSON, SQL, HTTP, environment, form) and are converted once, at the entry point.
@@ -55,4 +57,5 @@ function process(order):
 - Do not use inheritance to reuse code.
 - Do not relax a validation so the happy path passes.
 - Do not deviate from SOLID without the recorded conversation.
+- Do not treat a visual reference as inspiration; a deviation from it follows the same stop-and-record rule (see `figma.md`).
 - Do not replace a primitive with a type that has no validation and no behavior.

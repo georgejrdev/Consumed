@@ -1,7 +1,7 @@
 # INSTRUCTIONS FOR ENVIRONMENT AND SECRETS
 
 ## SCOPE
-These rules apply to every file that reads configuration from the environment and to every secret the project touches: local run, tests, CI, and deployment.
+These rules apply to every file that reads configuration from the environment and to every secret the project touches: local run, tests, CI, and deployment. Keys and secrets are owned here; when a dependency consumes an environment key, that dependency is declared in [dependencies.md](./dependencies.md) and the key remains configuration owned by this document.
 
 ## FILES
 - `.env` is local. It is ignored by git, never committed, never shared, and never attached to an issue.

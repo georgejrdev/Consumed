@@ -6,6 +6,12 @@ Personal desktop app to track the movies and books you have already consumed, wi
 to 10, metadata per type, a local cover/poster and statistics by period. The header shows an optional
 banner and profile photo, stored in the vault itself.
 
+## Installation
+
+```bash
+npm install
+```
+
 ## Stack
 
 - Electron 45.2.3 with an Angular 22 renderer, in one npm workspace
@@ -20,12 +26,6 @@ Single user, pt-BR interface, no server and no telemetry.
 - Node 24 LTS (pinned in `.tool-versions`; run `asdf install`)
 - Linux (MVP distribution target)
 - `python3`, `make` and `g++` to build `better-sqlite3`
-
-## Install
-
-```bash
-npm install
-```
 
 ## Quickstart
 

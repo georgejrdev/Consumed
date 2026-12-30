@@ -12,7 +12,7 @@
     "package": "electron-builder --linux --publish never"
   },
   "dependencies": {
-    "@consumed/contract": "*",
+    "@consumed/contract": "0.0.0",
     "better-sqlite3": "13.0.3",
     "sharp": "0.35.5"
   },
